@@ -1,3 +1,4 @@
+@import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/dm-sans";
 @import "tailwindcss";
 @theme {
@@ -46,6 +47,7 @@
 
 :root {
   font-family: "DM Sans Variable", sans-serif;
+  --display: "Space Grotesk Variable", "DM Sans Variable", sans-serif;
   --dark: #041c1c;
   --mint: #75f4cb;
 }
@@ -246,12 +248,42 @@ dialog[open],
     ),
     linear-gradient(0deg, #020909aa, transparent 32%);
 }
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.product span,
+.ticket strong,
+.monogram,
+.people li > span {
+  font-family: var(--display);
+  text-wrap: balance;
+}
+.product small {
+  font-family: "DM Sans Variable", sans-serif;
+}
+h1 {
+  letter-spacing: -0.055em;
+}
 .hero h1,
-.section h2,
 .team h1 {
-  font-weight: 500;
-  line-height: 1.01;
-  letter-spacing: -0.058em;
+  font-weight: 540;
+  line-height: 1;
+  letter-spacing: -0.065em;
+}
+.section h2 {
+  font-weight: 620;
+  line-height: 1.06;
+  letter-spacing: -0.05em;
+}
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 .hero h1 {
   font-size: clamp(54px, min(7vw, 11dvh), 104px);
@@ -488,15 +520,11 @@ dialog small {
   width: fit-content;
   margin-top: 22px;
 }
-.example h3 {
-  margin-top: 0;
-}
 .guide h3,
 dialog h3 {
   font-size: clamp(22px, 2vw, 32px);
   line-height: 1.15;
-  letter-spacing: -0.04em;
-  margin: 28px 0 12px;
+  margin-bottom: 12px;
 }
 .guide p {
   color: #cee0db;
@@ -712,6 +740,7 @@ dialog h3 {
   }
 }
 .team h1 {
+  font-size: clamp(44px, 6vw, 84px);
   margin-bottom: 20px;
 }
 .team p {
@@ -957,7 +986,7 @@ dialog h3 {
     justify-content: end;
   }
   .hero h1 {
-    font-size: clamp(42px, 11vw, 70px);
+    font-size: clamp(37px, 10.8vw, 68px);
   }
   .hero p {
     font-size: 17px;
