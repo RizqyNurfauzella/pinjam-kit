@@ -60,7 +60,7 @@ Salin [`.env.example`](.env.example) menjadi `.env` untuk mengatur `HOST` dan `P
 <summary><strong>API dan deployment</strong></summary>
 
 - **API** — `/api/barang`, `/api/peminjam`, dan `/api/pinjam` memerlukan sesi. Gunakan GET/POST pada koleksi dan GET/PUT/DELETE pada `/:id`. Kirim JSON untuk operasi tulis.
-- **Vercel** — Pilih Vite dari root, jalankan `npm ci` dan `npm run build`, lalu sajikan `dist/`. Jika endpoint sesi mengembalikan 404, situs menampilkan contoh hanya-baca.
+- **[Vercel](https://pinjamkit-nia-pren.vercel.app/)** — Deploy dari root proyek dengan preset Vite. `vercel.json` mengarahkan `/api/*` ke Express di `api/index.js`. Gunakan [Daftar](https://pinjamkit-nia-pren.vercel.app/daftar) lalu masuk untuk mengelola inventaris. Data latihan hanya ada di memori tiap instans dan bisa hilang saat instans berganti.
 - **EC2** — Sesuaikan [Nginx](ops/nginx.conf) dengan IP privat backend. Untuk [systemd](ops/pinjamkit.service), isi `TRUSTED_PROXY_IP` di `/etc/pinjamkit.env` dengan IP privat Nginx saja. Batasi akses backend ke proxy tepercaya. Aktifkan `COOKIE_SECURE=1` untuk HTTPS.
 - **Praktik** — Gunakan [cek.sh](ops/cek.sh) untuk memeriksa mesin Linux dan [alb.sh](ops/alb.sh) untuk target Apache terpisah. Hindari replikasi API karena sesi dan data tidak dibagikan antarproses.
 

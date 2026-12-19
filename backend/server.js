@@ -144,3 +144,4 @@ if (require.main === module)
     () => console.log("PinjamKit berjalan pada port", server.address().port),
   );
 module.exports = server;
+module.exports.app = app;

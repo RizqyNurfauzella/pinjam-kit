@@ -11,6 +11,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
     {
       "source": "/tim",
       "destination": "/index.html"

@@ -26,7 +26,7 @@ async function auth(req, res, url, body, send) {
   const { token, user } = session(req)
   const fail = (status, error) => send(status, { error })
   function cookie(value, seconds) {
-    const secure = process.env.COOKIE_SECURE === '1' ? '; Secure' : ''
+    const secure = process.env.VERCEL === '1' || process.env.COOKIE_SECURE === '1' ? '; Secure' : ''
     res.setHeader('Set-Cookie', 'pk_session=' + value +
       '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' + seconds + secure)
   }

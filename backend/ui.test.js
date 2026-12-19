@@ -10,6 +10,12 @@ test("Hasil build Vite menyajikan React, Tailwind dan halaman tim", async (t) =>
     assert.equal(response.status, 200);
     return response.text();
   }
+  assert.equal(require("../api/index"), server.app);
+  assert.ok(
+    require("../vercel.json").rewrites.some(
+      (rule) => rule.source === "/api/:path*" && rule.destination === "/api",
+    ),
+  );
   const html = await read("/");
   const bundle = await read(html.match(/src="([^"]+\.js)"/)[1]);
   const style = await read(html.match(/href="([^"]+\.css)"/)[1]);

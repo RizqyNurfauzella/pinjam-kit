@@ -158,8 +158,8 @@ function Login({ onLogin, notice, register, preview }) {
           {register ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar"}
         </button>
         <p className="mt-6 text-sm text-slate-600">
-          Gunakan data latihan. Akun dan transaksi dihapus saat server dimulai
-          ulang.
+          Gunakan data fiktif dan kata sandi khusus latihan. Data dibagikan
+          antarpetugas dan dapat hilang saat server berganti.
         </p>
       </article>
     </div>
