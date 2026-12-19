@@ -744,6 +744,8 @@ dialog h3 {
 .team dialog,
 .people li {
   --tone: #baecdf;
+}
+.people li {
   display: flex;
   flex-direction: column;
   align-items: center;
