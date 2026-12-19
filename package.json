@@ -1,0 +1,1 @@
+{"name":"pinjamkit","version":"1.0.0","private":true,"engines":{"node":">=22"},"scripts":{"start":"node --env-file-if-exists=.env backend/server.js","test":"node --test --test-concurrency=1 backend/test.js backend/auth.test.js backend/ui.test.js"},"dependencies":{}}

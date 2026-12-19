@@ -1,0 +1,13 @@
+[Unit]
+Description=API PinjamKit
+After=network.target
+[Service]
+User=www-data
+WorkingDirectory=/opt/PinjamKit
+Environment=HOST=0.0.0.0
+Environment=PORT=3000
+ExecStart=/usr/bin/node /opt/PinjamKit/backend/server.js
+Restart=on-failure
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

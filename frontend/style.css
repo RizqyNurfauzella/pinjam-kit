@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#142b49;font:16px Arial,sans-serif}header{display:flex;justify-content:space-between;padding:21px 8%;background:#142b49;color:white;font-size:21px}a{color:inherit;font-size:16px}main{width:min(1000px,90%);margin:34px auto}small{color:#087768;font-weight:bold;letter-spacing:1.5px}h1{margin:9px 0 22px}section,nav,form,.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}section div,article{background:white;border:1px solid #dbe4ed;border-radius:14px;padding:22px}section div{flex:1}strong{font-size:30px;display:block;margin-top:9px}section div:first-child{background:#087768;color:white}nav{margin:24px 0 12px}button,input,select{font:inherit;border:1px solid #ccd7e4;border-radius:8px;padding:10px;color:inherit;background:white}button{cursor:pointer;font-weight:bold}button.active,form button:first-of-type{background:#087768;color:white}input,select{flex:1;min-width:100px}.row{border-top:1px solid #dbe4ed;padding:14px 0}.row span{flex:1;min-width:95px}.row button:last-child,#msg{color:#a43635}footer{margin:20px 0;color:#50647a;font-size:14px}
+[hidden]{display:none!important}
+.authcard{max-width:456px;margin:5vh auto;padding:clamp(20px,4vw,36px);box-shadow:0 14px 38px #142b4910}
+.authcard h1{font-size:27px;margin-bottom:10px}
+#intro,.authcard footer{line-height:1.5;color:#50647a}
+#auth{display:grid;gap:16px;margin-top:24px}
+#auth label{font-size:15px;font-weight:bold}
+#auth input:not([type=checkbox]){display:block;width:100%;margin-top:7px;font:16px Arial,sans-serif;padding:12px}
+#auth .show{display:flex;align-items:center;gap:8px;font-weight:normal}
+#reveal{flex:none;min-width:0;width:17px;height:17px;accent-color:#087768;margin:0}
+#switch{color:#087768;padding:0;border:0;text-align:left}
+#notice{font-size:15px;line-height:1.4}
+.authcard footer{margin-bottom:0;padding-top:16px;border-top:1px solid #dbe4ed}
+.account{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;gap:15px;overflow-wrap:anywhere}
+button:hover{filter:brightness(.94)}button:disabled{cursor:wait;opacity:.6}
+:focus-visible{outline:3px solid #187cbb;outline-offset:3px}
+@media(max-width:540px){header{padding:18px 5%}section div{padding:13px}nav{gap:5px}nav button{font-size:14px;padding:9px}#edit>*{width:100%;flex:auto}.row span{overflow-wrap:anywhere}}
