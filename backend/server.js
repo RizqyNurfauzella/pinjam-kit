@@ -124,6 +124,11 @@ app
     res.json(req.item);
   });
 app.use("/api", (req, res) => fail(res, 404, "Alamat tidak ditemukan."));
+app.get("/tim.html", (req, res) => res.redirect(308, "/tim"));
+app.get(
+  ["/tim", "/katalog", "/panduan", "/masuk", "/daftar", "/profil", "/dasbor"],
+  (req, res) => res.sendFile(path.join(__dirname, "../dist/index.html")),
+);
 app.use(express.static(path.join(__dirname, "../dist")));
 app.use((err, req, res, next) => {
   if (err.status === 413) return fail(res, 413, "Data terlalu besar.");

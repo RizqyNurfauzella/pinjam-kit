@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import catalog from "./catalog.json";
 import { Package } from "lucide-react";
@@ -109,9 +110,9 @@ export default function Dashboard({ preview = false, user, exit }) {
         </div>
         {!preview && (
           <div className="flex items-center gap-3 text-sm">
-            <a href="#profil" className="break-all underline">
+            <Link to="/profil" className="break-all underline">
               {user.nama}
-            </a>
+            </Link>
             <button onClick={logout} className="soft">
               Keluar
             </button>
@@ -151,7 +152,7 @@ export default function Dashboard({ preview = false, user, exit }) {
           </button>
         ))}
       </nav>
-      <article className="panel">
+      <article key={tab} className="panel">
         {!preview && (
           <form
             key={tab + "-" + edit?.id + "-" + version}
@@ -244,6 +245,7 @@ export default function Dashboard({ preview = false, user, exit }) {
         {db[tab].map((row) => (
           <div
             key={row.id}
+            data-row=""
             className="flex flex-wrap items-center gap-3 border-t border-slate-200 py-4"
           >
             {tab !== "peminjam" && photo(row)}

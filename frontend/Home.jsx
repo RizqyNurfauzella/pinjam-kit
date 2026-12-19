@@ -1,10 +1,9 @@
+import { Link, NavLink } from "react-router-dom";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   ArrowLeft,
-  ArrowUp,
-  ChevronDown,
   X,
   Menu,
   Search,
@@ -29,10 +28,10 @@ export const initials = (name) =>
 
 export function Brand() {
   return (
-    <a href="/" className="brand">
+    <Link to="/" className="brand">
       <img width="38" height="38" src="/pinjamkit.svg" alt="" />
       PinjamKit
-    </a>
+    </Link>
   );
 }
 
@@ -67,32 +66,30 @@ export function Header({ user, preview }) {
           className={open ? "links expanded" : "links"}
           aria-label="Utama"
         >
-          <a className="mobileLogin" href={user ? "#profil" : "#masuk"}>
+          <NavLink className="mobileLogin" to={user ? "/profil" : "/masuk"}>
             {user ? "Profil saya" : "Masuk"}
-          </a>
-          <a href="#katalog">
-            Katalog alat <ChevronDown size={15} />
-          </a>
-          <a href="#panduan">Cara meminjam</a>
-          <a href="/tim.html">Tim kami</a>
-          {preview && <a href="#dasbor">Demo dasbor</a>}
+          </NavLink>
+          <NavLink to="/katalog">Katalog alat</NavLink>
+          <NavLink to="/panduan">Cara meminjam</NavLink>
+          <NavLink to="/tim">Tim kami</NavLink>
+          {preview && <NavLink to="/dasbor">Demo dasbor</NavLink>}
         </nav>
         <div className="actions">
           {user ? (
             <>
-              <a href="#profil" className="avatar" aria-label="Profil saya">
+              <Link to="/profil" className="avatar" aria-label="Profil saya">
                 {initials(user.nama)}
-              </a>
-              <a className="pill white" href="#dasbor">
+              </Link>
+              <Link className="pill white" to="/dasbor">
                 Dasbor
-              </a>
+              </Link>
             </>
           ) : (
             <>
-              <a href="#masuk">Masuk</a>
-              <a className="pill white" href="#daftar">
+              <Link to="/masuk">Masuk</Link>
+              <Link className="pill white" to="/daftar">
                 Daftar<span className="wide"> petugas</span>
-              </a>
+              </Link>
             </>
           )}
           <button
@@ -186,12 +183,12 @@ function Hero() {
           <p>{copy}</p>
         </div>
         <div className="heroLinks">
-          <a className="pill white" href="#katalog">
+          <Link className="pill white" to="/katalog">
             Jelajahi alat <ArrowRight />
-          </a>
-          <a href="#panduan" className="pill outline">
+          </Link>
+          <Link to="/panduan" className="pill outline">
             Cara meminjam
-          </a>
+          </Link>
         </div>
         <div className="slides">
           <span>0{index + 1}</span>
@@ -223,7 +220,8 @@ function Hero() {
   );
 }
 
-function Catalog({ user }) {
+export function Catalog({ user, standalone = false }) {
+  const Title = standalone ? "h1" : "h2";
   const [kind, setKind] = useState("Semua");
   const [query, setQuery] = useState("");
   const [selected, select] = useState(null);
@@ -236,7 +234,7 @@ function Catalog({ user }) {
   return (
     <section className="wrap section" id="katalog">
       <div className="catalogHead">
-        <h2>Jelajahi alat lab</h2>
+        <Title>Jelajahi alat lab</Title>
         <label className="search">
           <Search size={20} />
           <input
@@ -255,7 +253,7 @@ function Catalog({ user }) {
           </button>
         ))}
       </div>
-      <div className="gallery">
+      <div className="gallery" key={kind}>
         {results.map((x) => (
           <button
             className="product"
@@ -312,13 +310,13 @@ function Catalog({ user }) {
               <small>{selected.jenis}</small>
               <h3>{selected.nama}</h3>
               <p>{selected.deskripsi}</p>
-              <a
+              <Link
                 className="pill dark"
                 onClick={() => modal.current.close()}
-                href={user ? "#dasbor" : "#panduan"}
+                to={user ? "/dasbor" : "/panduan"}
               >
                 {user ? "Buka dasbor" : "Cara meminjam"} <ArrowRight />
-              </a>
+              </Link>
             </div>
           </article>
         )}
@@ -348,13 +346,15 @@ const steps = [
   ],
 ];
 
-function Guide() {
+export function Guide({ standalone = false }) {
+  const Title = standalone ? "h1" : "h2";
+  const StepTitle = standalone ? "h2" : "h3";
   const [step, setStep] = useState(0);
   const [Icon, title, copy, status] = steps[step];
   return (
     <section className="guide" id="panduan">
       <div className="wrap section">
-        <h2>Cara meminjam</h2>
+        <Title>Cara meminjam</Title>
         <ol>
           {steps.map(([Symbol, label], i) => (
             <li key={label}>
@@ -379,7 +379,7 @@ function Guide() {
           </div>
           <div>
             <div key={title} className="reveal">
-              <h3>{title}</h3>
+              <StepTitle>{title}</StepTitle>
               <p>{copy}</p>
             </div>
             {step < steps.length - 1 ? (
@@ -387,9 +387,9 @@ function Guide() {
                 Langkah berikutnya <ArrowRight />
               </button>
             ) : (
-              <a className="pill white" href="#katalog">
+              <Link className="pill white" to="/katalog">
                 Pilih alat di katalog <ArrowRight />
-              </a>
+              </Link>
             )}
           </div>
         </div>
@@ -399,7 +399,7 @@ function Guide() {
 }
 
 export function Home({ user, preview }) {
-  const target = user || preview ? "#dasbor" : "#masuk";
+  const target = user || preview ? "/dasbor" : "/masuk";
   return (
     <>
       <Hero />
@@ -418,56 +418,50 @@ export function Home({ user, preview }) {
             Pantau stok, lihat peminjam, dan catat pengembalian dari satu
             dasbor.
           </p>
-          <a className="pill dark" href={target}>
+          <Link className="pill dark" to={target}>
             {preview
               ? "Coba demo dasbor"
               : user
                 ? "Buka dasbor"
                 : "Masuk sebagai petugas"}
             <ArrowRight />
-          </a>
+          </Link>
         </div>
       </section>
-      <footer>
-        <div className="wrap">
-          <div className="footGrid">
-            <div>
-              <Brand />
-              <p>
-                Laboratorium kampus
-                <br />
-                Telkom University
-              </p>
-            </div>
-            <div>
-              <b>Peminjaman</b>
-              <a href="#katalog">Katalog alat</a>
-              <a href="#panduan">Cara meminjam</a>
-            </div>
-            <div>
-              <b>Petugas</b>
-              <a href={target}>
-                {preview ? "Demo dasbor" : user ? "Dasbor" : "Masuk"}
-              </a>
-              <a href={user ? "#profil" : "#daftar"}>
-                {user ? "Profil saya" : "Daftar petugas"}
-              </a>
-            </div>
-            <div>
-              <b>PinjamKit</b>
-              <a href="/tim.html">Tim kami</a>
-              <a href="/media/sumber.txt">Kredit gambar</a>
-            </div>
+    </>
+  );
+}
+export function Footer({ user, preview }) {
+  const target = user || preview ? "/dasbor" : "/masuk";
+  return (
+    <footer>
+      <div className="wrap">
+        <div className="footGrid">
+          <div>
+            <Brand />
           </div>
-          <div className="bottom">
-            © 2026 Nia Pren
-            <a href="#beranda">
-              Kembali ke atas <ArrowUp size={16} />
-            </a>
+          <div>
+            <b>Peminjaman</b>
+            <Link to="/katalog">Katalog alat</Link>
+            <Link to="/panduan">Cara meminjam</Link>
+          </div>
+          <div>
+            <b>Petugas</b>
+            <Link to={target}>
+              {preview ? "Demo dasbor" : user ? "Dasbor" : "Masuk"}
+            </Link>
+            <Link to={user ? "/profil" : "/daftar"}>
+              {user ? "Profil saya" : "Daftar petugas"}
+            </Link>
+          </div>
+          <div>
+            <b>PinjamKit</b>
+            <Link to="/tim">Tim kami</Link>
+            <a href="/media/sumber.txt">Kredit gambar</a>
           </div>
         </div>
-      </footer>
-    </>
+      </div>
+    </footer>
   );
 }
 
@@ -486,9 +480,9 @@ export function Profile({ user, logout }) {
         <dd>{user.email}</dd>
       </dl>
       <div className="flex flex-wrap gap-3">
-        <a className="pill dark" href="#dasbor">
+        <Link className="pill dark" to="/dasbor">
           Buka dasbor
-        </a>
+        </Link>
         <button className="soft" onClick={logout}>
           Keluar
         </button>

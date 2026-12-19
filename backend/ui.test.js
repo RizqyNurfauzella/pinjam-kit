@@ -16,7 +16,26 @@ test("Hasil build Vite menyajikan React, Tailwind dan halaman tim", async (t) =>
   assert.match(html, /pinjamkit\.svg/);
   assert.match(await read("/pinjamkit.svg"), /<svg/);
   assert.match(bundle, /pinjamkit\.svg/);
-  assert.match(await read("/tim.html"), /pinjamkit\.svg/);
+  for (const path of [
+    "/katalog",
+    "/panduan",
+    "/tim",
+    "/daftar",
+    "/masuk",
+    "/profil",
+    "/dasbor",
+  ]) {
+    assert.equal(await read(path), html);
+    assert.ok(
+      require("../vercel.json").rewrites.some(
+        (rule) => rule.source === path && rule.destination === "/index.html",
+      ),
+    );
+  }
+  const legacy = await fetch(origin + "/tim.html", { redirect: "manual" });
+  assert.equal(legacy.status, 308);
+  assert.equal(legacy.headers.get("location"), "/tim");
+  assert.equal((await fetch(origin + "/tidak-ada")).status, 404);
   assert.match(bundle, /Daftar akun petugas/);
   assert.match(bundle, /Dasbor peminjaman/);
   assert.match(style, /\.heroInner/);
@@ -28,8 +47,8 @@ test("Hasil build Vite menyajikan React, Tailwind dan halaman tim", async (t) =>
     assert.equal(photo.headers.get("content-type"), "image/jpeg");
     await photo.arrayBuffer();
   }
-  const team = await read("/tim.html");
+  const team = bundle;
   assert.match(team, /Fakultas Informatika Telkom University/);
   assert.doesNotMatch(team, /Universitas Telkom/);
-  assert.match(await read("/tim.html"), /Nia Pren/);
+  assert.match(team, /Nia Pren/);
 });

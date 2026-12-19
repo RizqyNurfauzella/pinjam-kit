@@ -1,0 +1,43 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/tim.html",
+      "destination": "/tim",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/tim",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/katalog",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/panduan",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/masuk",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/daftar",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/profil",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dasbor",
+      "destination": "/index.html"
+    }
+  ]
+}

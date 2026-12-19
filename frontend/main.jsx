@@ -1,17 +1,36 @@
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import Team from "./Team";
+const pages = {
+  "/": "Beranda",
+  "/tim": "Tim kami",
+  "/katalog": "Katalog alat",
+  "/panduan": "Cara meminjam",
+  "/dasbor": "Dasbor",
+  "/profil": "Profil",
+  "/masuk": "Masuk",
+  "/daftar": "Daftar petugas",
+};
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./client";
 import Dashboard from "./Dashboard";
-import { Header, Home, Profile } from "./Home";
+import { Header, Home, Profile, Catalog, Guide, Footer } from "./Home";
 import "./style.css";
 
 function Login({ onLogin, notice, register, preview }) {
+  const navigate = useNavigate();
   const [show, setShow] = useState(false),
     [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(notice),
     [email, setEmail] = useState("");
   function switchMode(next, text = "") {
-    location.hash = next ? "daftar" : "masuk";
+    navigate(next ? "/daftar" : "/masuk");
     setShow(false);
     setMsg(text);
   }
@@ -47,17 +66,20 @@ function Login({ onLogin, notice, register, preview }) {
   const type = show ? "text" : "password";
   return (
     <div className="auth">
-      <article className="panel">
-        <h2 className="mb-5 text-2xl font-bold">
+      <article key={String(register)} className="panel">
+        <Link className="backLink" to="/">
+          ← Beranda
+        </Link>
+        <h1 className="mb-5 text-2xl font-bold">
           {register ? "Daftar akun petugas" : "Masuk ke PinjamKit"}
-        </h2>
+        </h1>
         {preview && (
           <p className="demoNotice">
             Versi ini hanya menampilkan contoh. Akun memerlukan server
             laboratorium.{" "}
-            <a className="underline" href="#dasbor">
+            <Link className="underline" to="/dasbor">
               Lihat demo dasbor
-            </a>
+            </Link>
           </p>
         )}
         <form key={String(register)} onSubmit={submit}>
@@ -148,13 +170,16 @@ function App() {
   const [user, setUser] = useState();
   const [mode, setMode] = useState("loading");
   const [notice, setNotice] = useState("");
-  const [route, setRoute] = useState(location.hash);
+  const navigate = useNavigate();
+  const { pathname, hash } = useLocation();
+  const route = pathname.replace(/\/+$/, "") || "/";
   const preview = mode === "preview";
-  const home = !["#masuk", "#daftar", "#profil", "#dasbor"].includes(route);
+  const auth = route === "/masuk" || route === "/daftar";
+  const workspace = auth || route === "/profil" || route === "/dasbor";
   function exit(message) {
     setNotice(message);
     setUser(null);
-    location.hash = "masuk";
+    navigate("/masuk", { replace: true });
   }
   async function logout() {
     try {
@@ -175,86 +200,122 @@ function App() {
     }
   }
   useEffect(() => {
-    function navigate() {
-      setRoute(location.hash);
-    }
     function resume(e) {
       if (e.persisted) restore();
     }
     restore();
-    window.addEventListener("hashchange", navigate);
     window.addEventListener("pageshow", resume);
     return () => {
-      window.removeEventListener("hashchange", navigate);
       window.removeEventListener("pageshow", resume);
     };
   }, []);
   useEffect(() => {
-    const section = document.getElementById(route.slice(1));
-    if (section) section.scrollIntoView();
-    else window.scrollTo(0, 0);
+    document.title =
+      (pages[route] || "Halaman tidak ditemukan") + " · PinjamKit";
+    window.scrollTo(0, 0);
+    document.querySelector("main")?.focus({ preventScroll: true });
   }, [route]);
-  return (
-    <>
-      <Header user={user} preview={preview} />
-      {home ? (
-        <main id="beranda">
-          <Home user={user} preview={preview} />
-        </main>
-      ) : (
-        <main className="workspace">
-          {mode === "loading" ? (
-            <p role="status">Memeriksa sesi…</p>
-          ) : mode === "error" ? (
-            <div className="panel" role="alert">
-              <h1 className="text-xl font-bold">Layanan belum dapat diakses</h1>
-              <p className="my-4">
-                Sesi belum dapat diperiksa. Periksa koneksi lalu coba lagi.
-              </p>
-              <button className="primary" onClick={restore}>
-                Coba lagi
-              </button>
-            </div>
-          ) : user && route === "#profil" ? (
-            <>
-              {notice && <p role="alert">{notice}</p>}
-              <Profile user={user} logout={logout} />
-            </>
-          ) : user || (preview && route === "#dasbor") ? (
-            <>
-              {preview && (
-                <div
-                  role="status"
-                  className="demoNotice flex flex-wrap justify-between items-center gap-3"
-                >
-                  Pratinjau statis · Data contoh hanya dapat dibaca.
-                  <button className="soft" onClick={restore}>
-                    Coba lagi
-                  </button>
-                </div>
-              )}
-              <Dashboard
-                key={user?.email || "demo"}
-                preview={preview}
-                user={user}
-                exit={exit}
-              />
-            </>
+  if (route === "/tim.html") return <Navigate replace to="/tim" />;
+  if (route === "/" && hash) {
+    const legacy = "/" + hash.slice(1);
+    if (legacy in pages || hash === "#beranda")
+      return <Navigate replace to={hash === "#beranda" ? "/" : legacy} />;
+  }
+  if (user && auth) return <Navigate replace to="/dasbor" />;
+  if (
+    !user &&
+    !auth &&
+    workspace &&
+    (mode === "api" || (preview && route === "/profil"))
+  )
+    return <Navigate replace to="/masuk" />;
+  const shared = { user, preview };
+  if (!workspace)
+    return (
+      <>
+        <Header {...shared} />
+        <main
+          key={route}
+          tabIndex={-1}
+          className={route === "/" ? "landing" : "page"}
+        >
+          {route === "/" ? (
+            <Home {...shared} />
+          ) : route === "/tim" ? (
+            <Team />
+          ) : route === "/katalog" ? (
+            <Catalog user={user} standalone />
+          ) : route === "/panduan" ? (
+            <Guide standalone />
           ) : (
-            <Login
-              register={route === "#daftar"}
-              preview={preview}
-              notice={notice}
-              onLogin={(profile) => {
-                setNotice("");
-                setUser(profile);
-                location.hash = "dasbor";
-              }}
-            />
+            <section className="wrap section">
+              <h1>Halaman tidak ditemukan</h1>
+              <Link to="/">Ke beranda</Link>
+            </section>
           )}
         </main>
-      )}
+        <Footer {...shared} />
+      </>
+    );
+  return (
+    <>
+      {!auth && <Header {...shared} />}
+      <main tabIndex={-1} className={auth ? "workspace account" : "workspace"}>
+        {mode === "loading" ? (
+          <p role="status">Memeriksa sesi…</p>
+        ) : mode === "error" ? (
+          <div className="panel" role="alert">
+            <h1 className="text-xl font-bold">Layanan belum dapat diakses</h1>
+            <p className="my-4">
+              Sesi belum dapat diperiksa. Periksa koneksi lalu coba lagi.
+            </p>
+            <button className="primary" onClick={restore}>
+              Coba lagi
+            </button>
+          </div>
+        ) : user && route === "/profil" ? (
+          <>
+            {notice && <p role="alert">{notice}</p>}
+            <Profile user={user} logout={logout} />
+          </>
+        ) : user || (preview && route === "/dasbor") ? (
+          <>
+            {preview && (
+              <div
+                role="status"
+                className="demoNotice flex flex-wrap justify-between items-center gap-3"
+              >
+                Pratinjau statis · Data contoh hanya dapat dibaca.
+                <button className="soft" onClick={restore}>
+                  Coba lagi
+                </button>
+              </div>
+            )}
+            <Dashboard
+              key={user?.email || "demo"}
+              preview={preview}
+              user={user}
+              exit={exit}
+            />
+          </>
+        ) : (
+          <Login
+            register={route === "/daftar"}
+            preview={preview}
+            notice={notice}
+            onLogin={(profile) => {
+              setNotice("");
+              setUser(profile);
+              navigate("/dasbor", { replace: true });
+            }}
+          />
+        )}
+      </main>
     </>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>,
+);
