@@ -37,6 +37,14 @@ test("Alur CRUD dan integritas peminjaman", async (t) => {
   await check(u, "POST", obj, 409);
   await check("/api/barang/" + obj.barang, "DELETE", undefined, 409);
   await check(u, "POST", { ...obj, peminjam: 0 }, 400);
+  for (const field of ["barang", "peminjam"]) {
+    for (const value of [true, [1], "1e0", 1.5]) {
+      const invalid = { ...obj, status: "Kembali", [field]: value };
+      await check(u, "POST", invalid, 400);
+      await check(u + "/" + x.id, "PUT", invalid, 400);
+    }
+  }
+  assert.deepEqual(await check(u + "/" + x.id, "GET"), x);
   await check(u + "/" + x.id, "PUT", { ...obj, status: "Kembali" });
   assert.equal((await check(u + "/" + x.id, "GET")).status, "Kembali");
   await check(u + "/" + x.id, "DELETE");

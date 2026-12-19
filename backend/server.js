@@ -4,6 +4,12 @@ const path = require("node:path");
 const { auth, session } = require("./auth");
 const app = express();
 app.disable("x-powered-by");
+const proxyIp = process.env.TRUSTED_PROXY_IP;
+if (proxyIp) {
+  if (!require("node:net").isIP(proxyIp))
+    throw Error("TRUSTED_PROXY_IP harus berupa satu alamat IP.");
+  app.set("trust proxy", proxyIp);
+}
 const db = {
   barang: [
     { id: 1, nama: "Proyektor Epson" },
@@ -55,7 +61,13 @@ function save(req, res) {
   const row = { id: req.item?.id ?? seq };
   if (key === "pinjam") {
     for (const field of ["barang", "peminjam"]) {
-      row[field] = Number(data[field]);
+      const value = data[field];
+      if (
+        !Number.isSafeInteger(value) &&
+        !(typeof value === "string" && /^[1-9]\d*$/.test(value))
+      )
+        return fail(res, 400, "Pilih barang dan peminjam.");
+      row[field] = Number(value);
       if (!db[field].some((t) => t.id === row[field]))
         return fail(res, 400, "Pilih barang dan peminjam.");
     }

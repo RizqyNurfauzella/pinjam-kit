@@ -3,3 +3,12 @@ node_modules/
 dist/
 .env.*
 !.env.example
+*.pem
+*.key
+*.ppk
+*.p12
+*.pfx
+.aws/
+id_rsa
+id_ed25519
+*.zip

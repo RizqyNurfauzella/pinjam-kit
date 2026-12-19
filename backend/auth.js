@@ -50,7 +50,7 @@ async function auth(req, res, url, body, send) {
     return fail(400, 'Isi kata sandi hingga 128 karakter.')
   if (signup && (!nama || nama.length > 60 || pass.length < 12))
     return fail(400, 'Isi nama dan gunakan minimal 12 karakter untuk kata sandi.')
-  const key = req.socket.remoteAddress + ':' + url
+  const key = req.ip + ':' + url
   let rate = attempts.get(key)
   if (!rate || rate.until <= Date.now()) {
     rate = { count: 0, until: Date.now() + 60000 }

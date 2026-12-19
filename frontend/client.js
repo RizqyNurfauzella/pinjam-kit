@@ -5,7 +5,7 @@ export async function api(path = "", method = "GET", data) {
     body: JSON.stringify(data),
   });
   if (!res.headers.get("content-type")?.includes("application/json"))
-    throw Error("API belum terhubung.");
+    throw Object.assign(Error("API belum terhubung."), { status: res.status });
   const json = await res.json();
   if (!res.ok) {
     const error = Error(json.error || "Permintaan gagal.");

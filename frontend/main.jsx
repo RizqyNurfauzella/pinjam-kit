@@ -139,7 +139,7 @@ function Login({ onLogin, notice }) {
 
 function App() {
   const [user, setUser] = useState(undefined),
-    [offline, setOffline] = useState(false),
+    [mode, setMode] = useState("api"),
     [notice, setNotice] = useState("");
   function exit(message) {
     setNotice(message);
@@ -148,10 +148,10 @@ function App() {
   async function restore() {
     try {
       const data = await api("/auth/session");
-      setOffline(false);
+      setMode("api");
       setUser(data.user);
-    } catch {
-      setOffline(true);
+    } catch (error) {
+      setMode(error.status === 404 ? "preview" : "error");
       setUser(null);
     }
   }
@@ -174,7 +174,13 @@ function App() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 py-8">
-        {offline ? (
+        {mode === "error" ? (
+          <div className="panel" role="alert">
+            <h1 className="text-xl font-bold">Layanan belum dapat diakses</h1>
+            <p className="my-4">Sesi belum dapat diperiksa. Periksa koneksi lalu coba lagi.</p>
+            <button className="primary" onClick={restore}>Coba lagi</button>
+          </div>
+        ) : mode === "preview" ? (
           <>
             <div
               role="status"

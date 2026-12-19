@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "npm run build && npm run api",
-    "test": "npm run build && node --test --test-concurrency=1 backend/test.js backend/auth.test.js backend/ui.test.js",
+    "test": "npm run build && node --test --test-concurrency=1 backend/test.js backend/auth.test.js backend/ui.test.js backend/proxy.test.js",
     "dev": "vite",
     "api": "node --env-file-if-exists=.env backend/server.js",
     "build": "vite build"

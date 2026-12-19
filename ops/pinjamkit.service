@@ -6,6 +6,7 @@ User=www-data
 WorkingDirectory=/opt/PinjamKit
 Environment=HOST=0.0.0.0
 Environment=PORT=3000
+EnvironmentFile=-/etc/pinjamkit.env
 ExecStart=/usr/bin/node /opt/PinjamKit/backend/server.js
 Restart=on-failure
 NoNewPrivileges=true
