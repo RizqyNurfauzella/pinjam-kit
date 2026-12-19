@@ -196,7 +196,7 @@ function App() {
   }, [route]);
   return (
     <>
-      <Header home={home} user={user} preview={preview} />
+      <Header user={user} preview={preview} />
       {home ? (
         <main id="beranda">
           <Home user={user} preview={preview} />

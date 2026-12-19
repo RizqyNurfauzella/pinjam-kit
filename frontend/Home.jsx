@@ -9,6 +9,9 @@ import {
   Menu,
   Search,
   ScanLine,
+  Pause,
+  Play,
+  Check,
   ClipboardCheck,
   RotateCcw,
   CircleUserRound,
@@ -33,25 +36,26 @@ export function Brand() {
   );
 }
 
-export function Header({ user, home, preview }) {
+export function Header({ user, preview }) {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const header = useRef(null);
   useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 40);
-    const escape = (e) => {
-      if (e.key === "Escape") setOpen(false);
+    if (!open) return;
+    const close = (e) => {
+      if (e.key === "Escape") {
+        header.current.querySelector(".burger").focus();
+        setOpen(false);
+      } else if (!header.current.contains(e.target)) setOpen(false);
     };
-    update();
-    window.addEventListener("scroll", update);
-    window.addEventListener("keydown", escape);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("keydown", escape);
-    };
-  }, []);
+    const events = ["keydown", "pointerdown", "focusin"];
+    events.forEach((type) => document.addEventListener(type, close));
+    return () =>
+      events.forEach((type) => document.removeEventListener(type, close));
+  }, [open]);
   return (
     <header
-      className={"topbar " + (home && !open && !scrolled ? "transparent" : "")}
+      ref={header}
+      className="topbar"
       onClick={(e) => {
         if (e.target.closest("a")) setOpen(false);
       }}
@@ -63,6 +67,9 @@ export function Header({ user, home, preview }) {
           className={open ? "links expanded" : "links"}
           aria-label="Utama"
         >
+          <a className="mobileLogin" href={user ? "#profil" : "#masuk"}>
+            {user ? "Profil saya" : "Masuk"}
+          </a>
           <a href="#katalog">
             Katalog alat <ChevronDown size={15} />
           </a>
@@ -126,18 +133,51 @@ const slides = [
 
 function Hero() {
   const [index, setIndex] = useState(0);
+  const hero = useRef(null);
+  const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      setVisible(entry.isIntersecting),
+    );
+    observer.observe(hero.current);
+    const change = () =>
+      document.hidden ? observer.disconnect() : observer.observe(hero.current);
+    const update = () => {
+      if (document.hidden) setVisible(false);
+      change();
+    };
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  useEffect(() => {
+    if (paused || !visible) return;
+    const timer = setTimeout(() => setIndex((index + 1) % slides.length), 5000);
+    return () => clearTimeout(timer);
+  }, [paused, visible, index]);
   const [photo, line1, line2, copy] = slides[index];
   return (
-    <section className="hero" aria-label="Sorotan laboratorium">
-      <img
-        className="scene"
-        key={photo}
-        src={"/media/" + photo + ".jpg"}
-        alt=""
-        fetchPriority="high"
-      />
+    <section ref={hero} className="hero" aria-label="Sorotan laboratorium">
+      {slides.map(([name], i) => (
+        <img
+          className={photo === name ? "scene current" : "scene"}
+          key={name}
+          src={"/media/" + name + ".jpg"}
+          alt=""
+          fetchPriority={i === 0 ? "high" : "low"}
+        />
+      ))}
       <div className="wrap heroInner">
-        <div aria-live="polite">
+        <div
+          aria-live={paused ? "polite" : "off"}
+          className="reveal"
+          key={photo}
+        >
           <h1>
             {line1}
             <br />
@@ -159,6 +199,12 @@ function Hero() {
             <i style={{ transform: "translateX(" + index * 100 + "%)" }} />
           </span>
           03
+          <button
+            aria-label={paused ? "Putar sorotan" : "Jeda sorotan"}
+            onClick={() => setPaused(!paused)}
+          >
+            {paused ? <Play /> : <Pause />}
+          </button>
           <button
             aria-label="Sorotan sebelumnya"
             onClick={() => setIndex((index + 2) % 3)}
@@ -285,41 +331,80 @@ const steps = [
   [
     ScanLine,
     "Pilih alat",
-    "Cari alat di katalog. Tanyakan kepada petugas apakah unitnya tersedia.",
+    "Cari kamera di katalog. Tanyakan kepada petugas apakah ada unit yang bisa dipinjam.",
+    "Cek ketersediaan",
   ],
   [
     ClipboardCheck,
     "Catat peminjaman",
-    "Periksa kondisi alat bersama petugas. Petugas akan mencatat nama dan unit yang kamu bawa.",
+    "Periksa kamera dan aksesori bersama petugas. Pastikan nama dan unit yang kamu bawa sudah dicatat.",
+    "Dipinjam",
   ],
   [
     RotateCcw,
     "Kembalikan ke lab",
-    "Serahkan alat beserta kelengkapannya. Pastikan petugas sudah menandai transaksi sebagai kembali.",
+    "Serahkan kamera dan semua aksesori ke petugas. Pastikan status peminjaman sudah diubah menjadi kembali.",
+    "Dikembalikan",
   ],
 ];
+
+function Guide() {
+  const [step, setStep] = useState(0);
+  const [Icon, title, copy, status] = steps[step];
+  return (
+    <section className="guide" id="panduan">
+      <div className="wrap section">
+        <h2>Cara meminjam</h2>
+        <ol>
+          {steps.map(([Symbol, label], i) => (
+            <li key={label}>
+              <button aria-pressed={step === i} onClick={() => setStep(i)}>
+                <span>{i < step ? <Check /> : <Symbol />}</span>0{i + 1} ·{" "}
+                {label}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className="example" aria-live="polite">
+          <div className="ticket reveal" key={status}>
+            <img loading="lazy" src="/media/kamera.jpg" alt="" />
+            <div>
+              <small>Contoh peminjaman</small>
+              <strong>Kamera Sony</strong>
+              <span>
+                <Icon size={16} />
+                {status}
+              </span>
+            </div>
+          </div>
+          <div>
+            <div key={title} className="reveal">
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </div>
+            {step < steps.length - 1 ? (
+              <button className="pill white" onClick={() => setStep(step + 1)}>
+                Langkah berikutnya <ArrowRight />
+              </button>
+            ) : (
+              <a className="pill white" href="#katalog">
+                Pilih alat di katalog <ArrowRight />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Home({ user, preview }) {
   const target = user || preview ? "#dasbor" : "#masuk";
   return (
     <>
       <Hero />
       <Catalog user={user} />
-      <section className="guide" id="panduan">
-        <div className="wrap section">
-          <h2>Cara meminjam</h2>
-          <ol>
-            {steps.map(([Icon, title, copy], i) => (
-              <li key={title}>
-                <div>
-                  <Icon size={30} />0{i + 1}
-                </div>
-                <h3>{title}</h3>
-                <p>{copy}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Guide />
       <section className="wrap section promo">
         <img
           src="/media/produksi.jpg"

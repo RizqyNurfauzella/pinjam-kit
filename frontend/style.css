@@ -1,4 +1,4 @@
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/dm-sans";
 @import "tailwindcss";
 @theme {
   --color-ink: #142b49;
@@ -45,7 +45,7 @@
 }
 
 :root {
-  font-family: "Geist Variable", sans-serif;
+  font-family: "DM Sans Variable", sans-serif;
   --dark: #041c1c;
   --mint: #75f4cb;
 }
@@ -54,7 +54,7 @@ body {
   color: var(--dark);
 }
 html {
-  scroll-padding-top: 78px;
+  scroll-padding-top: 96px;
 }
 .wrap {
   width: min(88%, 1280px);
@@ -62,15 +62,34 @@ html {
 }
 .topbar {
   position: fixed;
-  top: 0;
+  top: clamp(10px, 2vh, 24px);
   left: 0;
   right: 0;
-  background: var(--dark);
   color: white;
   z-index: 20;
+  pointer-events: none;
 }
-.transparent {
-  background: linear-gradient(#030d1099, transparent);
+.topbar .bar {
+  position: relative;
+  pointer-events: auto;
+  background: #060807;
+  border-radius: 999px;
+  box-shadow: 0 6px 24px #020f122b;
+  padding: 10px 12px 10px 18px;
+  height: 68px;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.bar .brand img {
+  border-radius: 50%;
+  background: white;
+  padding: 4px;
+  width: 42px;
+  height: 42px;
+}
+.bar .brand {
+  font-size: 22px;
 }
 .bar,
 .links,
@@ -95,11 +114,7 @@ html {
 .catalogHead {
   justify-content: space-between;
 }
-.bar {
-  height: 80px;
-  gap: clamp(28px, 5vw, 80px);
-  font-weight: 500;
-}
+
 .brand {
   font-size: 26px;
   letter-spacing: -1.3px;
@@ -108,14 +123,17 @@ html {
   width: fit-content;
 }
 .links {
-  gap: 32px;
+  gap: clamp(16px, 2vw, 32px);
+  margin: auto;
 }
 .links a,
 .bottom a {
   gap: 8px;
 }
+.links .mobileLogin {
+  display: none;
+}
 .actions {
-  margin-left: auto;
   gap: 24px;
 }
 .links a:hover,
@@ -173,7 +191,8 @@ footer a:hover {
 }
 .heroInner {
   position: relative;
-  min-height: clamp(640px, 87svh, 950px);
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 132px 0 116px;
   display: flex;
   flex-direction: column;
@@ -189,9 +208,29 @@ footer a:hover {
   z-index: -2;
 }
 .scene {
+  opacity: 0;
+  transition: opacity 0.8s;
   left: 17%;
   width: 86%;
   object-position: center 49%;
+}
+.scene.current {
+  opacity: 1;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reveal,
+dialog[open],
+.expanded {
+  animation: reveal 0.4s ease-out;
 }
 .hero:before {
   content: "";
@@ -210,12 +249,12 @@ footer a:hover {
 .hero h1,
 .section h2,
 .team h1 {
-  font-weight: 425;
+  font-weight: 500;
   line-height: 1.01;
   letter-spacing: -0.058em;
 }
 .hero h1 {
-  font-size: clamp(64px, 7vw, 104px);
+  font-size: clamp(54px, min(7vw, 11dvh), 104px);
 }
 .hero p {
   font-size: clamp(18px, 1.45vw, 22px);
@@ -309,7 +348,6 @@ footer a:hover {
   border-color: var(--dark);
 }
 .gallery,
-.guide ol,
 .people,
 .footGrid {
   display: grid;
@@ -364,17 +402,94 @@ dialog small {
   background: var(--dark);
   color: white;
 }
+
 .guide ol {
-  margin-top: 60px;
-  gap: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 42px 0 32px;
+  gap: 14px;
 }
-.guide li div {
+.guide button[aria-pressed] {
+  width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-top: 1px solid #ffffff45;
-  padding-top: 20px;
+  gap: 16px;
+  padding: 18px 0;
+  text-align: left;
+  border-bottom: 2px solid #ffffff38;
+  color: #c2d2d0;
+  font-size: clamp(16px, 1.45vw, 21px);
+  font-weight: 500;
+  transition: 0.3s;
+}
+.guide button[aria-pressed] span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  background: #ffffff14;
+  transition: 0.35s;
+}
+.guide button[aria-pressed="true"],
+.guide button[aria-pressed]:hover {
   color: var(--mint);
+  border-color: currentColor;
+}
+.guide button[aria-pressed="true"] span {
+  background: var(--mint);
+  color: var(--dark);
+  transform: scale(1.06);
+}
+.example {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  align-items: center;
+  gap: 6%;
+  padding: clamp(24px, 4vw, 60px);
+  background: #113331;
+  border-radius: 26px;
+}
+.ticket {
+  display: flex;
+  align-items: center;
+  gap: 6%;
+  background: white;
+  padding: 16px;
+  border-radius: 18px;
+  color: var(--dark);
+  box-shadow: 0 14px 24px #00131344;
+}
+.ticket img {
+  width: 40%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.ticket strong {
+  display: block;
+  font-size: clamp(18px, 2vw, 28px);
+  letter-spacing: -0.045em;
+  margin: 4px 0 14px;
+}
+.ticket span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 24px;
+  color: #035746;
+  background: #d9faef;
+  font-size: 14px;
+  font-weight: 600;
+}
+.example .pill {
+  width: fit-content;
+  margin-top: 22px;
+}
+.example h3 {
+  margin-top: 0;
 }
 .guide h3,
 dialog h3 {
@@ -391,7 +506,7 @@ dialog h3 {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   align-items: center;
-  gap: 7%;
+  gap: 32px clamp(30px, 6vw, 84px);
 }
 .promo h2 {
   margin: 18px 0;
@@ -403,15 +518,26 @@ dialog p {
   margin-bottom: 30px;
 }
 .promo img {
-  aspect-ratio: 1.12;
+  grid-column: auto;
+  aspect-ratio: 1.6;
+  height: clamp(240px, 28vw, 340px);
 }
 footer {
-  background: var(--dark);
+  background-color: #061728;
+  background-image:
+    linear-gradient(#ffffff06 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+  background-size: 64px 64px;
   color: white;
 }
 .footGrid {
   grid-template-columns: 2fr repeat(3, 1fr);
-  padding-block: 64px;
+  padding-block: 48px;
+}
+.footGrid b {
+  color: #9bb0bf;
+  font-size: 14px;
+  font-weight: 500;
 }
 .footGrid > div {
   display: grid;
@@ -429,8 +555,9 @@ footer {
   color: var(--mint);
 }
 .bottom {
-  border-top: 1px solid #ffffff35;
-  padding-block: 26px;
+  background: #ffffff0e;
+  border-radius: 20px 20px 0 0;
+  padding: 20px clamp(12px, 2vw, 28px);
 }
 dialog {
   margin: auto;
@@ -569,7 +696,7 @@ dialog h3 {
 .auth fieldset:disabled button {
   cursor: not-allowed;
 }
-@media (min-width: 901px) and (max-width: 1080px) {
+@media (min-width: 991px) and (max-width: 1080px) {
   .links {
     gap: 18px;
     font-size: 14px;
@@ -596,51 +723,127 @@ dialog h3 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
+
+.team h1 em {
+  font-style: normal;
+  color: #087768;
+}
 .people li {
+  --tone: #baecdf;
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: 20px;
-  background: #f0f6f3;
-  padding: 32px 16px;
+  position: relative;
+  background: linear-gradient(var(--tone) 31%, white 31%);
+  padding: 36px 12px 20px;
+  border-radius: 24px;
+  box-shadow:
+    0 6px 30px #071f2310,
+    inset 0 0 0 1px #001a1812;
+  transition: 0.3s;
 }
-.people span {
+.people li:nth-child(2) {
+  --tone: #cfdefb;
+}
+.people li:nth-child(3) {
+  --tone: #ffe0be;
+}
+.people li:nth-child(4) {
+  --tone: #ded6fa;
+}
+.people li:hover,
+.people li:focus-within {
+  transform: translateY(-6px);
+  box-shadow: 0 14px 32px #0428281a;
+}
+.people li > span,
+.monogram {
   display: grid;
   place-items: center;
-  width: 104px;
-  height: 104px;
+  width: 112px;
+  aspect-ratio: 1;
+  border: 6px solid white;
   border-radius: 50%;
-  background: #cdecdf;
-  color: #18544a;
-  font-size: 36px;
-  letter-spacing: -0.05em;
+  background: var(--tone);
+  font-size: 38px;
+  letter-spacing: -0.06em;
+  font-weight: 550;
 }
-.people li:nth-child(even) span {
-  background: #dbe6f1;
-  color: #142b49;
-}
-.people h2 {
+.people h2,
+.team dialog h2 {
   font-size: 20px;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   font-weight: 600;
   line-height: 1.2;
-  margin: 24px 0 8px;
+  margin: 20px 0 8px;
+}
+.people h2 {
+  flex: 1;
+  overflow-wrap: anywhere;
 }
 .people small {
+  font-size: 14px;
+  color: #49625e;
   margin-top: auto;
-  font-variant-numeric: tabular-nums;
+}
+.people button {
+  margin-top: 20px;
+  font-size: 14px;
+  color: #066653;
+  font-weight: 600;
+}
+.people button:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+}
+.people button:focus-visible:after {
+  outline: 2px solid teal;
+}
+.people button span {
+  display: inline-block;
+  transition: 0.25s;
+}
+.people li:hover button span {
+  transform: translate(3px, -3px);
+}
+.team dialog {
+  padding: 40px 20px 24px;
+  background: linear-gradient(var(--tone) 28%, white 28%);
+  text-align: center;
+}
+.monogram {
+  margin: auto;
+}
+.team dialog h2 {
+  font-size: 26px;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 32px 8px 0;
+}
+.controls button {
+  background: var(--dark);
+  color: white;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
 }
 :focus-visible {
   outline: 3px solid #159e87;
   outline-offset: 4px;
 }
-@media (max-width: 900px) {
+@media (max-width: 990px) {
   .wrap {
     width: 90%;
   }
-  .bar {
-    height: 72px;
-    gap: 16px;
+  .topbar .bar {
+    height: 60px;
+    padding: 8px 12px;
   }
   .actions {
     gap: 16px;
@@ -657,31 +860,38 @@ dialog h3 {
   .expanded {
     display: grid;
     position: absolute;
-    inset: 100% 0 auto;
-    background: var(--dark);
-    padding: 16px 5% 32px;
+    inset: calc(100% + 10px) 0 auto;
+    max-height: calc(100dvh - 105px);
+    overflow: auto;
+    background: #060807;
+    padding: 18px;
+    border-radius: 26px;
     gap: 0;
+    box-shadow: 0 10px 25px #0002;
   }
   .expanded a {
-    padding: 16px 0;
-    border-top: 1px solid #ffffff38;
+    justify-content: center;
+    padding: 14px;
+  }
+  .example {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .ticket {
+    max-width: 400px;
+  }
+  .guide button[aria-pressed] {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+    font-size: 14px;
   }
   .gallery,
-  .people,
   .footGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hero p {
     max-width: 375px;
-  }
-  .heroInner {
-    min-height: 720px;
-  }
-  .guide ol {
-    gap: 24px;
-  }
-  .promo img {
-    height: 100%;
   }
   .scene {
     left: 4%;
@@ -691,9 +901,32 @@ dialog h3 {
     background: linear-gradient(90deg, #080d0d 4%, #080d0d90 65%, #080d0d30);
   }
 }
+@media (max-width: 900px) {
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 640px) {
   .wrap {
     width: calc(100% - 40px);
+  }
+  .topbar .bar {
+    width: calc(100% - 24px);
+    font-size: 14px;
+    gap: 6px;
+  }
+  .actions > a:not(.pill) {
+    display: none;
+  }
+  .expanded .mobileLogin {
+    display: flex;
+  }
+  .bar .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .bar .brand {
+    font-size: 19px;
   }
   .brand {
     font-size: 21px;
@@ -720,12 +953,11 @@ dialog h3 {
     width: 26px;
   }
   .heroInner {
-    min-height: clamp(650px, 90svh, 850px);
-    padding: 230px 0 108px;
+    padding: 100px 0 108px;
     justify-content: end;
   }
   .hero h1 {
-    font-size: clamp(42px, 11.7vw, 70px);
+    font-size: clamp(42px, 11vw, 70px);
   }
   .hero p {
     font-size: 17px;
@@ -760,10 +992,17 @@ dialog h3 {
     bottom: 28px;
     left: 0;
     right: auto;
+    gap: 8px;
   }
   .slides button {
     width: 42px;
     height: 42px;
+  }
+  .track {
+    width: 54px;
+  }
+  .slides button:first-of-type {
+    margin-left: 4px;
   }
   .catalogHead {
     display: grid;
@@ -782,13 +1021,39 @@ dialog h3 {
     font-size: 13px;
   }
   .gallery,
-  .guide ol,
   .promo {
     grid-template-columns: 1fr;
     gap: 32px;
   }
   .guide ol {
-    margin-top: 32px;
+    gap: 6px;
+    margin: 16px 0 24px;
+  }
+  .guide button[aria-pressed] {
+    font-size: 13px;
+    justify-content: start;
+    height: 100%;
+  }
+  .example {
+    padding: 20px;
+  }
+  .ticket {
+    padding: 10px;
+    gap: 10px;
+  }
+  .ticket img {
+    width: 32%;
+    height: 108px;
+  }
+  .ticket small,
+  .ticket span {
+    font-size: 12px;
+  }
+  .ticket span {
+    padding: 4px 6px;
+  }
+  .promo img {
+    height: 210px;
   }
   .product {
     gap: 12px;
@@ -801,7 +1066,7 @@ dialog h3 {
     grid-column: 1/-1;
   }
   .bottom {
-    font-size: 13px;
+    font-size: 12px;
   }
   .people {
     gap: 10px;
@@ -812,7 +1077,7 @@ dialog h3 {
   .people h2 {
     font-size: 16px;
   }
-  .people span {
+  .people li > span {
     width: 80px;
     height: 80px;
     font-size: 28px;
@@ -845,12 +1110,52 @@ dialog h3 {
   .actions .pill {
     padding-inline: 10px;
   }
-  .brand {
-    font-size: 19px;
+  .bar .brand {
+    font-size: 16px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .topbar .bar {
+    padding-inline: 8px;
+  }
+  .hero h1 {
+    font-size: 10.8vw;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .ticket img {
+    display: none;
+  }
+}
+@media (max-height: 600px) and (min-width: 641px) {
+  .heroInner {
+    padding: 88px 0 28px;
+  }
+  .hero h1 {
+    font-size: clamp(34px, 10dvh, 56px);
+  }
+  .hero p {
+    margin: 12px 0 16px;
+    font-size: 16px;
+  }
+  .heroLinks .pill {
+    font-size: 14px;
+    padding: 8px 14px;
+    min-height: 44px;
+  }
+  .slides {
+    bottom: 28px;
+    gap: 6px;
+  }
+  .track {
+    width: 40px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
