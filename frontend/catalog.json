@@ -1,0 +1,44 @@
+[
+  {
+    "id": 2,
+    "nama": "Kamera Sony",
+    "foto": "kamera",
+    "jenis": "Visual",
+    "deskripsi": "Rekam video praktikum atau dokumentasikan kegiatan di studio."
+  },
+  {
+    "id": 4,
+    "nama": "Mikrofon studio",
+    "foto": "mikrofon",
+    "jenis": "Audio",
+    "deskripsi": "Rekam narasi, wawancara, dan siniar di ruang yang tenang."
+  },
+  {
+    "id": 1,
+    "nama": "Proyektor",
+    "foto": "proyektor",
+    "jenis": "Presentasi",
+    "deskripsi": "Tampilkan materi kelas dan demonstrasi proyek di layar besar."
+  },
+  {
+    "id": 3,
+    "nama": "Tripod",
+    "foto": "tripod",
+    "jenis": "Visual",
+    "deskripsi": "Jaga posisi kamera tetap stabil selama pengambilan gambar."
+  },
+  {
+    "id": 5,
+    "nama": "Headphone",
+    "foto": "headphone",
+    "jenis": "Audio",
+    "deskripsi": "Pantau suara saat merekam atau menyunting audio."
+  },
+  {
+    "id": 6,
+    "nama": "Laptop",
+    "foto": "laptop",
+    "jenis": "Presentasi",
+    "deskripsi": "Jalankan presentasi dan demonstrasi aplikasi di kelas."
+  }
+]

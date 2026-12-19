@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from "react";
+import catalog from "./catalog.json";
+import { Package } from "lucide-react";
 import { api } from "./client";
 const tabs = { pinjam: "Transaksi", barang: "Barang", peminjam: "Peminjam" };
 const sample = {
-  barang: [
-    { id: 1, nama: "Proyektor Epson" },
-    { id: 2, nama: "Kamera Sony" },
-    { id: 3, nama: "Tripod" },
-  ],
+  barang: catalog,
   peminjam: [
     { id: 1, nama: "Dina" },
     { id: 2, nama: "Arif" },
@@ -83,6 +81,23 @@ export default function Dashboard({ preview = false, user, exit }) {
     ["Sedang dipinjam", active],
     ["Peminjam terdaftar", db.peminjam.length],
   ];
+  const borrowed = (id) =>
+    db.pinjam.some(
+      (t) => t.barang === id && t.status === "Dipinjam" && t.id !== edit?.id,
+    );
+  const photo = (row) => {
+    const item =
+      tab === "pinjam" ? db.barang.find((b) => b.id === row.barang) : row;
+    return item?.foto ? (
+      <img
+        className="thumb"
+        alt={item.nama}
+        src={"/media/" + item.foto + ".jpg"}
+      />
+    ) : (
+      <Package aria-label="Foto belum tersedia" />
+    );
+  };
   const loan = tab === "pinjam";
   const name = (k, id) => db[k].find((t) => t.id === id)?.nama;
   return (
@@ -94,7 +109,9 @@ export default function Dashboard({ preview = false, user, exit }) {
         </div>
         {!preview && (
           <div className="flex items-center gap-3 text-sm">
-            <span className="break-all">{user.nama}</span>
+            <a href="#profil" className="break-all underline">
+              {user.nama}
+            </a>
             <button onClick={logout} className="soft">
               Keluar
             </button>
@@ -152,7 +169,10 @@ export default function Dashboard({ preview = false, user, exit }) {
                       </option>
                       {db[k].map((x) => (
                         <option key={x.id} value={x.id}>
-                          {x.nama}
+                          {x.nama} · #{x.id}
+                          {k === "barang" && borrowed(x.id)
+                            ? " (dipinjam)"
+                            : ""}
                         </option>
                       ))}
                     </select>
@@ -167,15 +187,36 @@ export default function Dashboard({ preview = false, user, exit }) {
                 </label>
               </>
             ) : (
-              <label className="flex-1">
-                Nama {tab}
-                <input
-                  name="nama"
-                  defaultValue={edit?.nama}
-                  required
-                  maxLength={60}
-                />
-              </label>
+              <>
+                <label className="min-w-0 flex-1">
+                  Nama {tab}
+                  <input
+                    name="nama"
+                    defaultValue={edit?.nama}
+                    required
+                    maxLength={60}
+                  />
+                </label>
+                {tab === "barang" && (
+                  <label>
+                    Foto alat
+                    <select
+                      name="foto"
+                      required
+                      defaultValue={edit?.foto || ""}
+                    >
+                      <option disabled value="">
+                        Pilih foto
+                      </option>
+                      {catalog.map((c) => (
+                        <option key={c.id} value={c.foto}>
+                          {c.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </>
             )}
             <button disabled={busy} className="primary">
               {edit ? "Simpan" : "+ Tambah"}
@@ -205,8 +246,12 @@ export default function Dashboard({ preview = false, user, exit }) {
             key={row.id}
             className="flex flex-wrap items-center gap-3 border-t border-slate-200 py-4"
           >
+            {tab !== "peminjam" && photo(row)}
             <strong className="min-w-28 flex-1 break-words">
               {loan ? name("barang", row.barang) : row.nama}
+              <small className="block font-normal text-slate-500">
+                #{loan ? row.barang : row.id}
+              </small>
             </strong>
             {loan && (
               <>

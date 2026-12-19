@@ -21,7 +21,9 @@
 
 | Bagian | Fungsi |
 |---|---|
+| Katalog | Cari enam contoh alat berdasarkan nama atau kategori, lalu lihat foto dan panduan peminjaman. |
 | Akun petugas | Daftar, masuk, dan keluar. Sesi berlaku dua jam. |
+| Profil | Buka inisial di navigasi untuk melihat nama dan email akun yang sedang aktif. |
 | Dasbor | Lihat jumlah unit tersedia, unit dipinjam, dan peminjam terdaftar. |
 | Barang dan peminjam | Tambah, lihat, ubah, dan hapus data yang tidak terikat transaksi. |
 | Transaksi | Catat peminjaman dan pengembalian. Satu unit hanya boleh memiliki satu pinjaman aktif. |
@@ -37,7 +39,7 @@ npm ci
 npm start
 ```
 
-Buka [PinjamKit lokal](http://127.0.0.1:3000), pilih **Daftar**, lalu masuk dengan akun latihan. Gunakan kata sandi minimal 12 karakter.
+Buka [PinjamKit lokal](http://127.0.0.1:3000), pilih **Daftar petugas**, lalu masuk dengan akun latihan. Gunakan kata sandi minimal 12 karakter. Saat menambah barang, pilih foto ilustrasi dari galeri.
 
 > [!IMPORTANT]
 > Semua petugas berbagi inventaris. Akun, sesi, dan perubahan data tersimpan di memori satu proses dan hilang saat server dimulai ulang. Gunakan data fiktif.

@@ -19,6 +19,17 @@ test("Hasil build Vite menyajikan React, Tailwind dan halaman tim", async (t) =>
   assert.match(await read("/tim.html"), /pinjamkit\.svg/);
   assert.match(bundle, /Daftar akun petugas/);
   assert.match(bundle, /Dasbor peminjaman/);
-  assert.match(style, /\.bg-ink/);
+  assert.match(style, /\.heroInner/);
+  assert.match(bundle, /Jelajahi alat lab/);
+  assert.match(bundle, /Profil saya/);
+  for (const item of require("../frontend/catalog.json")) {
+    const photo = await fetch(origin + "/media/" + item.foto + ".jpg");
+    assert.equal(photo.status, 200);
+    assert.equal(photo.headers.get("content-type"), "image/jpeg");
+    await photo.arrayBuffer();
+  }
+  const team = await read("/tim.html");
+  assert.match(team, /Fakultas Informatika Telkom University/);
+  assert.doesNotMatch(team, /Universitas Telkom/);
   assert.match(await read("/tim.html"), /Nia Pren/);
 });

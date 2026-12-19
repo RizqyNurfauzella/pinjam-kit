@@ -10,12 +10,9 @@ if (proxyIp) {
     throw Error("TRUSTED_PROXY_IP harus berupa satu alamat IP.");
   app.set("trust proxy", proxyIp);
 }
+const catalog = require("../frontend/catalog.json");
 const db = {
-  barang: [
-    { id: 1, nama: "Proyektor Epson" },
-    { id: 2, nama: "Kamera Sony" },
-    { id: 3, nama: "Tripod" },
-  ],
+  barang: catalog.map(({ id, nama, foto }) => ({ id, nama, foto })),
   peminjam: [
     { id: 1, nama: "Dina" },
     { id: 2, nama: "Arif" },
@@ -90,6 +87,11 @@ function save(req, res) {
     )
       return fail(res, 400, "Nama wajib diisi, maksimal 60 karakter.");
     row.nama = data.nama.trim();
+    if (key === "barang" && Object.hasOwn(data, "foto")) {
+      if (!catalog.some((item) => item.foto === data.foto))
+        return fail(res, 400, "Pilih foto alat yang tersedia.");
+      row.foto = data.foto;
+    }
   }
   if (req.item) Object.assign(req.item, row);
   else {

@@ -24,6 +24,15 @@ test("Alur CRUD dan integritas peminjaman", async (t) => {
   };
   await check("/api/auth/register", "POST", user, 201);
   await check("/api/auth/login", "POST", user);
+  await check("/api/barang", "POST", { nama: "Uji", foto: "asing" }, 400);
+  const camera = await check(
+    "/api/barang",
+    "POST",
+    { nama: "Uji", foto: "kamera" },
+    201,
+  );
+  assert.equal(camera.foto, "kamera");
+  await check("/api/barang/" + camera.id, "DELETE");
   const obj = { status: "Dipinjam" };
   for (const k of ["barang", "peminjam"]) {
     const url = "/api/" + k;
