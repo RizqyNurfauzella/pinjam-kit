@@ -165,9 +165,7 @@ function App() {
       <header className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
           <a href="/" className="flex items-center gap-3 text-xl font-bold">
-            <span className="grid size-9 place-items-center rounded-xl bg-teal-300 text-ink">
-              P
-            </span>
+            <img src="/pinjamkit.svg" alt="" width="40" height="40" />
             PinjamKit
           </a>
           <a className="text-sm font-semibold hover:underline" href="/tim.html">

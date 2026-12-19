@@ -1,4 +1,10 @@
-# PinjamKit
+<p align="center">
+  <img src="frontend/public/pinjamkit.svg" width="96" height="96" alt="Logo PinjamKit">
+</p>
+<h1 align="center">PinjamKit</h1>
+<p align="center">Cek alat yang tersedia, catat peminjaman, dan kelola pengembalian di laboratorium kampus.</p>
+
+## Tentang aplikasi
 
 Aplikasi latihan peminjaman alat laboratorium kelompok Nia Pren. React 19 dan Tailwind CSS 4 menyusun antarmuka, Vite 7 membangun berkas statis, dan Express 5 melayani REST API melalui HTTP. Tidak ada database.
 
@@ -24,7 +30,7 @@ Untuk mengembangkan antarmuka, jalankan npm run api di terminal pertama dan npm 
 - Barang, peminjam, dan transaksi masing-masing mendukung CRUD. Transaksi merujuk satu ID barang dan satu ID peminjam. Unit yang belum kembali tidak dapat dipinjam ulang.
 - Semua koleksi, akun, dan sesi hanya ada dalam memori satu proses. Jangan menjalankan beberapa replika backend dengan asumsi datanya tersinkron.
 - Untuk Tugas 13 gunakan satu repositori, package.json, package-lock.json dan konfigurasi lingkungan. npm ci memasang versi terkunci. Jangan mengunggah .env, node_modules atau kredensial.
-- Untuk Tugas 12 jalankan npm run build dari root. Direktori keluaran dist dapat disajikan secara statis. Tanpa /api, situs menampilkan data contoh hanya-baca dan profil tim. Login dan CRUD memerlukan backend. Versi publik hanya memuat nama kelompok. Gunakan salinan khusus kelas dengan profil anggota untuk tugas internal dan pastikan izin anggota sebelum menerbitkan identitas.
+- Untuk Tugas 12 jalankan npm run build dari root. Direktori keluaran dist dapat disajikan secara statis. Tanpa /api, situs menampilkan data contoh hanya-baca dan profil tim. Login dan CRUD memerlukan backend. Versi publik hanya memuat nama kelompok. Logo SVG di [frontend/public/pinjamkit.svg](frontend/public/pinjamkit.svg) digunakan pada header, halaman tim dan favicon. Vite menyalinnya ke dist saat build. Gunakan salinan khusus kelas dengan profil anggota untuk tugas internal dan pastikan izin anggota sebelum menerbitkan identitas.
 
 ## Akun petugas
 Klik “Belum punya akun? Daftar”. Isi nama, email contoh dan kata sandi latihan minimal 12 karakter sebanyak dua kali. Setelah mendaftar, masuk dengan email dan kata sandi tadi. Muat ulang halaman untuk memeriksa sesi. Klik Keluar untuk menutup sesi.

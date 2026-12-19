@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">PinjamKit</title>
+  <rect width="128" height="128" rx="29" fill="#087768"/>
+  <path fill="#fff" fill-rule="evenodd" d="M28 30a13 13 0 0 1 13-13h30a29 29 0 0 1 0 58H47v10a7 7 0 0 0 7 7h20v15H51a23 23 0 0 1-23-23zm19 3v26h21a13 13 0 0 0 0-26z"/>
+  <path fill="#75f4cb" d="M71 85a3 3 0 0 1 5-2.3l18 14.5a3 3 0 0 1 0 4.6l-18 14.5a3 3 0 0 1-5-2.3z"/>
+</svg>

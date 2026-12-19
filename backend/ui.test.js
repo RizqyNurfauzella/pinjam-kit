@@ -13,6 +13,10 @@ test("Hasil build Vite menyajikan React, Tailwind dan halaman tim", async (t) =>
   const html = await read("/");
   const bundle = await read(html.match(/src="([^"]+\.js)"/)[1]);
   const style = await read(html.match(/href="([^"]+\.css)"/)[1]);
+  assert.match(html, /pinjamkit\.svg/);
+  assert.match(await read("/pinjamkit.svg"), /<svg/);
+  assert.match(bundle, /pinjamkit\.svg/);
+  assert.match(await read("/tim.html"), /pinjamkit\.svg/);
   assert.match(bundle, /Daftar akun petugas/);
   assert.match(bundle, /Dasbor peminjaman/);
   assert.match(style, /\.bg-ink/);
