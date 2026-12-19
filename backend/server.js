@@ -1,58 +1,127 @@
-const { auth, session } = require('./auth')
-const http=require('node:http'), fs=require('node:fs'),path=require('node:path')
-const db={barang:[{id:1,nama:'Proyektor Epson'},{id:2,nama:'Kamera Sony'},{id:3,nama:'Tripod'}],peminjam:[{id:1,nama:'Dina'},{id:2,nama:'Arif'}],pinjam:[{id:1,barang:2,peminjam:1,status:'Dipinjam'}]}
-let seq=10
-const server=http.createServer(async(req,res)=>{
- const send=(code,x)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(x))}
- try{
- const url=req.url.split('?')[0], m=req.method
- console.log(m,url)
- if(['/','/index.html','/tim.html','/app.js','/style.css'].includes(url)){
- const file=url==='/'?'index.html':url.slice(1)
- res.setHeader('Content-Type',({'js':'text/javascript','css':'text/css','html':'text/html'})[file.split('.').pop()]+'; charset=utf-8')
- return res.end(fs.readFileSync(path.join(__dirname,'../frontend',file)))
- }
- res.setHeader('Cache-Control','no-store')
- if(m!=='GET'){
-   if(req.headers['sec-fetch-site']==='cross-site' ||
-      (req.headers.origin && new URL(req.headers.origin).host!==req.headers.host))
-     return send(403,{error:'Asal permintaan tidak diizinkan.'})
-   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))
-     return send(415,{error:'Gunakan JSON.'})
- }
- const isAuth=url.startsWith('/api/auth/')
- if(!isAuth&&!session(req).user)return send(401,{error:'Silakan masuk kembali.'})
- let raw='';req.setEncoding('utf8')
- for await(const part of req){raw+=part;if(raw.length>4096)return send(413,{error:'Data terlalu besar'})}
- const data=raw?JSON.parse(raw):{}
- if(isAuth)return await auth(req,res,url,data,send)
- if(url==='/api'&&m==='GET')return send(200,db)
- const match=url.match(/^\/api\/(barang|peminjam|pinjam)(?:\/(\d+))?$/)
- if(!match)return send(404,{error:'Alamat tidak ditemukan'})
- const [,key,n]=match, list=db[key],id=Number(n),i=list.findIndex(t=>t.id===id)
- if(n&&i<0)return send(404,{error:'Data tidak ditemukan'})
- if(m==='GET')return send(200,n?list[i]:list)
- if(n&&m==='DELETE'){
- if(key!=='pinjam'&&db.pinjam.some(t=>t[key]===id))return send(409,{error:'Masih tercatat dalam transaksi.'})
- return send(200,list.splice(i,1)[0])
- }
- if(!(n?m==='PUT':m==='POST'))return send(405,{error:'Metode tidak sesuai'})
- const row={id:n?id:seq++}
- if(key==='pinjam'){
- for(const k of ['barang','peminjam']){
- row[k]=Number(data[k])
- if(!db[k].some(t=>t.id===row[k]))return send(400,{error:'Pilih barang dan peminjam.'})
- }
- if(!['Dipinjam','Kembali'].includes(data.status))return send(400,{error:'Status salah'})
- row.status=data.status
- if(row.status==='Dipinjam'&&list.some(t=>t.barang===row.barang&&t.status===row.status&&t.id!==id))return send(409,{error:'Barang masih dipinjam.'})
- }else{
- if(typeof data.nama!=='string'||!data.nama.trim()||data.nama.length>60)return send(400,{error:'Nama wajib diisi, maksimal 60 karakter.'})
- row.nama=data.nama.trim()
- }
- if(n)list[i]=row;else list.push(row)
- send(n?200:201,row)
- }catch{send(400,{error:'Periksa format data.'})}
-})
-if(require.main===module)server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1')
-module.exports=server
+const express = require("express");
+const http = require("node:http");
+const path = require("node:path");
+const { auth, session } = require("./auth");
+const app = express();
+app.disable("x-powered-by");
+const db = {
+  barang: [
+    { id: 1, nama: "Proyektor Epson" },
+    { id: 2, nama: "Kamera Sony" },
+    { id: 3, nama: "Tripod" },
+  ],
+  peminjam: [
+    { id: 1, nama: "Dina" },
+    { id: 2, nama: "Arif" },
+  ],
+  pinjam: [{ id: 1, barang: 2, peminjam: 1, status: "Dipinjam" }],
+};
+let seq = 10;
+function fail(res, status, error) {
+  return res.status(status).json({ error });
+}
+app.use(
+  "/api",
+  (req, res, next) => {
+    console.log(req.method, req.path);
+    res.set("Cache-Control", "no-store");
+    if (!["GET", "HEAD"].includes(req.method)) {
+      const origin = req.get("origin");
+      if (
+        req.get("sec-fetch-site") === "cross-site" ||
+        (origin &&
+          (!URL.canParse(origin) || new URL(origin).host !== req.get("host")))
+      )
+        return fail(res, 403, "Asal permintaan tidak diizinkan.");
+      if (!/^application\/json(?:;|$)/i.test(req.get("content-type") || ""))
+        return fail(res, 415, "Gunakan JSON.");
+    }
+    next();
+  },
+  express.json({ limit: "4kb" }),
+);
+app.all("/api/auth/:action", (req, res) =>
+  auth(req, res, req.path, req.body || {}, (code, value) =>
+    res.status(code).json(value),
+  ),
+);
+app.use("/api", (req, res, next) =>
+  session(req).user ? next() : fail(res, 401, "Silakan masuk kembali."),
+);
+app.get("/api", (req, res) => res.json(db));
+function save(req, res) {
+  const { key } = req.params;
+  const data = req.body || {};
+  const row = { id: req.item?.id ?? seq };
+  if (key === "pinjam") {
+    for (const field of ["barang", "peminjam"]) {
+      row[field] = Number(data[field]);
+      if (!db[field].some((t) => t.id === row[field]))
+        return fail(res, 400, "Pilih barang dan peminjam.");
+    }
+    if (!["Dipinjam", "Kembali"].includes(data.status))
+      return fail(res, 400, "Status salah.");
+    row.status = data.status;
+    if (
+      row.status === "Dipinjam" &&
+      db.pinjam.some(
+        (t) =>
+          t.barang === row.barang && t.status === row.status && t.id !== row.id,
+      )
+    )
+      return fail(res, 409, "Barang masih dipinjam.");
+  } else {
+    if (
+      typeof data.nama !== "string" ||
+      !data.nama.trim() ||
+      data.nama.length > 60
+    )
+      return fail(res, 400, "Nama wajib diisi, maksimal 60 karakter.");
+    row.nama = data.nama.trim();
+  }
+  if (req.item) Object.assign(req.item, row);
+  else {
+    seq++;
+    db[key].push(row);
+  }
+  res.status(req.item ? 200 : 201).json(row);
+}
+app.param("key", (req, res, next, key) =>
+  Object.hasOwn(db, key) ? next() : fail(res, 404, "Alamat tidak ditemukan."),
+);
+app.param("id", (req, res, next, id) => {
+  req.item = db[req.params.key].find((x) => String(x.id) === id);
+  if (!req.item) return fail(res, 404, "Data tidak ditemukan.");
+  next();
+});
+app
+  .route("/api/:key")
+  .get((req, res) => res.json(db[req.params.key]))
+  .post(save);
+app
+  .route("/api/:key/:id")
+  .get((req, res) => res.json(req.item))
+  .put(save)
+  .delete((req, res) => {
+    const { key } = req.params;
+    if (key !== "pinjam" && db.pinjam.some((t) => t[key] === req.item.id))
+      return fail(res, 409, "Masih tercatat dalam transaksi.");
+    db[key].splice(db[key].indexOf(req.item), 1);
+    res.json(req.item);
+  });
+app.use("/api", (req, res) => fail(res, 404, "Alamat tidak ditemukan."));
+app.use(express.static(path.join(__dirname, "../dist")));
+app.use((err, req, res, next) => {
+  if (err.status === 413) return fail(res, 413, "Data terlalu besar.");
+  if (err.status === 400) return fail(res, 400, "Periksa format JSON.");
+  console.error(err.message);
+  fail(res, 500, "Permintaan gagal diproses.");
+});
+const server = http.createServer(app);
+if (require.main === module)
+  server.listen(
+    Number(process.env.PORT || 3000),
+    process.env.HOST || "127.0.0.1",
+    () => console.log("PinjamKit berjalan pada port", server.address().port),
+  );
+module.exports = server;

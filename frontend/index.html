@@ -1,25 +1,12 @@
-<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PinjamKit • Inventaris kampus</title><link rel="stylesheet" href="style.css">
-<header><b>▣ &nbsp;PinjamKit</b><a href="tim.html">Profil tim ↗</a></header>
-<main id="access">
-<article class="authcard">
-<small>AKSES PETUGAS</small>
-<h1 id="title">Masuk ke PinjamKit</h1>
-<p id="intro">Kelola peminjaman alat laboratorium dari satu tempat.</p>
-<form id="auth" method="post" action="/api/auth/login" hidden>
-<label id="nameLabel" hidden>Nama lengkap<input id="fullName" name="nama" autocomplete="name" maxlength="60" disabled></label>
-<label>Email<input id="email" name="email" type="email" autocomplete="username" maxlength="254" placeholder="nama@kampus.ac.id" required></label>
-<label>Kata sandi<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128"></label>
-<label id="confirmLabel" hidden>Ulangi kata sandi<input id="repeat" type="password" autocomplete="new-password" maxlength="128" disabled></label>
-<label class="show"><input type="checkbox" id="reveal"> Tampilkan kata sandi</label>
-<button id="submitAuth" type="submit">Masuk</button>
-</form>
-<p id="notice" role="status" aria-live="polite">Memeriksa sesi…</p>
-<button id="switch" type="button" hidden>Belum punya akun? Daftar</button>
-<button id="retry" type="button" hidden>Coba lagi</button>
-<footer>Versi latihan • Gunakan data contoh. Akun dihapus saat server dimulai ulang.</footer>
-</article><article id="preview" hidden><small>PRATINJAU STATIS • DATA CONTOH</small><h2>Dasbor peminjaman</h2><section><div>Unit tersedia<strong>2</strong></div><div>Sedang dipinjam<strong>1</strong></div><div>Peminjam terdaftar<strong>2</strong></div></section><p>Kamera Sony · Dina · Dipinjam</p></article></main>
-<main id="dashboard" hidden><div class="account"><span id="identity"></span><button id="logout" type="button">Keluar</button></div><small>LABORATORIUM &nbsp; / &nbsp; INVENTARIS KAMPUS</small><h1>Dasbor peminjaman</h1>
-<section id="cards"></section>
-<nav><button data-k="pinjam">Transaksi</button><button data-k="barang">Barang</button><button data-k="peminjam">Peminjam</button></nav>
-<article><form id="edit"></form><p id="msg" role="alert"></p><div id="rows"></div></article>
-<footer id="mode"></footer></main><script src="app.js"></script></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PinjamKit • Inventaris kampus</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.jsx"></script>
+  </body>
+</html>
